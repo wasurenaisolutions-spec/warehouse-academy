@@ -3,16 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Warehouse Academy - Monthly Fitness Quiz">
     <title>WAREHOUSE ACADEMY - Quiz Week 1</title>
-    <!-- Social Preview Meta Tags -->
-    <meta property="og:title" content="Warehouse Academy Quiz">
-    <meta property="og:description" content="Testa le tue conoscenze sul fitness e vinci premi!">
-    <meta property="og:type" content="website">
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;700&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         :root {
@@ -29,378 +24,195 @@
             background-color: var(--bg);
             color: white;
             font-family: 'DM Sans', sans-serif;
-            overflow-x: hidden;
-            -webkit-tap-highlight-color: transparent;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
         }
 
-        h1, h2, .bebas {
-            font-family: 'Bebas Neue', sans-serif;
-            letter-spacing: 1px;
-        }
+        h1, h2, .bebas { font-family: 'Bebas Neue', sans-serif; }
 
         .gold-line {
             height: 2px;
             background: var(--gold);
-            width: 0;
-            animation: expand 1.5s ease-out forwards;
-        }
-
-        @keyframes expand {
-            to { width: 100%; }
+            width: 100%;
         }
 
         .option-btn {
             background: var(--surface);
             border: 1px solid #333;
-            transition: all 0.2s ease;
+            width: 100%;
+            text-align: left;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            cursor: pointer;
         }
 
-        .option-btn:active {
-            transform: scale(0.98);
-        }
+        .correct { background-color: var(--correct-bg) !important; border-color: var(--correct-text) !important; color: var(--correct-text) !important; }
+        .wrong { background-color: var(--wrong-bg) !important; border-color: var(--wrong-text) !important; color: var(--wrong-text) !important; }
 
-        .correct {
-            background-color: var(--correct-bg) !important;
-            border-color: var(--correct-text) !important;
-            color: var(--correct-text) !important;
-        }
-
-        .wrong {
-            background-color: var(--wrong-bg) !important;
-            border-color: var(--wrong-text) !important;
-            color: var(--wrong-text) !important;
-        }
-
-        .dot {
-            height: 8px;
-            width: 8px;
-            border-radius: 50%;
-            background: #333;
-            transition: all 0.3s;
-        }
-
-        .dot.active {
-            background: var(--gold);
-            box-shadow: 0 0 8px var(--gold);
-        }
-
+        .dot { height: 8px; width: 8px; border-radius: 50%; background: #333; }
+        .dot.active { background: var(--gold); box-shadow: 0 0 8px var(--gold); }
+        
         #welcome-modal {
+            position: fixed;
+            inset: 0;
             background: rgba(0,0,0,0.95);
-            backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            padding: 20px;
         }
     </style>
 </head>
-<body class="min-h-screen flex flex-col items-center p-4">
+<body class="p-4">
 
     <header class="w-full max-w-md text-center mt-6 mb-4">
-        <h1 class="text-5xl text-white mb-2 tracking-tighter">WAREHOUSE</h1>
+        <h1 class="text-5xl mb-2">WAREHOUSE</h1>
         <div class="gold-line mx-auto"></div>
-        <div class="flex items-center justify-center gap-2 mt-4">
-            <span class="text-[10px] uppercase tracking-[0.3em] text-gray-500" id="week-label">WEEK 1 • FITNESS</span>
+        <div class="flex items-center justify-center gap-2 mt-4 text-gray-500 text-[10px] tracking-widest">
+            <span>WEEK 1 • FITNESS</span>
             <div class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></div>
         </div>
     </header>
 
     <div class="flex gap-4 mb-6">
-        <button onclick="setLang('HR')" class="lang-btn opacity-50 text-xs tracking-widest transition">HR</button>
-        <button id="active-it" onclick="setLang('IT')" class="lang-btn opacity-100 text-xs tracking-widest transition font-bold text-white border-b-2 border-[#C9A84C]">IT</button>
-        <button onclick="setLang('EN')" class="lang-btn opacity-50 text-xs tracking-widest transition">EN</button>
+        <button onclick="setLang('HR')" class="lang-btn opacity-50 text-xs">HR</button>
+        <button id="active-it" onclick="setLang('IT')" class="lang-btn font-bold border-b-2 border-[#C9A84C] text-xs">IT</button>
+        <button onclick="setLang('EN')" class="lang-btn opacity-50 text-xs">EN</button>
     </div>
 
     <div class="flex gap-2 mb-8" id="progress-container">
-        <div class="dot active"></div>
-        <div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div>
-        <div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div>
-        <div class="dot"></div>
-    </div>
+        </div>
 
     <main id="game-container" class="w-full max-w-md">
         <div id="question-card">
-            <p id="difficulty" class="text-[10px] uppercase tracking-[0.2em] text-[#C9A84C] mb-2 font-bold"></p>
+            <p id="difficulty" class="text-[10px] uppercase tracking-widest text-[#C9A84C] mb-2 font-bold"></p>
             <h2 id="question-text" class="text-2xl mb-6 leading-tight bebas italic"></h2>
             
-            <div class="flex flex-col gap-3">
-                <button onclick="checkAnswer('A')" id="btn-a" class="option-btn p-5 rounded-xl text-left flex justify-between items-center group">
-                    <span id="text-a" class="text-sm font-medium"></span>
-                    <span class="text-[10px] opacity-20">A</span>
+            <div id="options-container">
+                <button onclick="checkAnswer('A')" id="btn-a" class="option-btn flex justify-between">
+                    <span id="text-a"></span><span class="opacity-20">A</span>
                 </button>
-                <button onclick="checkAnswer('B')" id="btn-b" class="option-btn p-5 rounded-xl text-left flex justify-between items-center group">
-                    <span id="text-b" class="text-sm font-medium"></span>
-                    <span class="text-[10px] opacity-20">B</span>
+                <button onclick="checkAnswer('B')" id="btn-b" class="option-btn flex justify-between">
+                    <span id="text-b"></span><span class="opacity-20">B</span>
                 </button>
             </div>
 
-            <div id="feedback" class="mt-6 hidden animate-in fade-in slide-in-from-bottom-4 duration-300">
-                <div id="explanation-box" class="p-4 rounded-xl text-xs leading-relaxed mb-4"></div>
-                <div class="flex justify-between items-center px-1">
-                    <p class="text-[9px] text-gray-600 uppercase tracking-widest">Ref: <span id="source-text" class="text-gray-400"></span></p>
-                </div>
-                <button onclick="nextQuestion()" id="next-btn-text" class="w-full mt-6 py-4 bg-white text-black font-bold rounded-xl uppercase text-xs tracking-[0.2em] hover:bg-[#C9A84C] transition duration-300"></button>
+            <div id="feedback" class="mt-6 hidden">
+                <div id="explanation-box" class="p-4 rounded-xl text-xs mb-4"></div>
+                <button onclick="nextQuestion()" id="next-btn-text" class="w-full py-4 bg-white text-black font-bold rounded-xl uppercase text-xs tracking-widest hover:bg-[#C9A84C]"></button>
             </div>
         </div>
     </main>
 
     <div id="result-screen" class="hidden w-full max-w-md text-center py-8">
-        <h2 id="finish-title" class="text-5xl mb-2 bebas tracking-widest"></h2>
+        <h2 id="finish-title" class="text-5xl mb-2 bebas"></h2>
         <div class="text-7xl font-bold text-[#C9A84C] mb-6 bebas" id="final-score"></div>
-        <p id="result-message" class="mb-10 text-lg font-medium"></p>
-        
-        <div id="sticker-banner" class="hidden bg-[#C9A84C] text-black p-6 rounded-2xl font-bold mb-10 shadow-[0_0_20px_rgba(201,168,76,0.3)]">
-            <p id="banner-text" class="text-sm leading-snug"></p>
+        <p id="result-message" class="mb-10 text-lg"></p>
+        <div id="sticker-banner" class="hidden bg-[#C9A84C] text-black p-6 rounded-2xl font-bold mb-10">
+            <p id="banner-text" class="text-sm"></p>
         </div>
-
-        <button onclick="location.reload()" id="restart-btn-text" class="text-[#C9A84C] text-[10px] uppercase tracking-[0.3em] font-bold border border-[#C9A84C]/30 px-8 py-3 rounded-full hover:bg-[#C9A84C] hover:text-black transition-all"></button>
+        <button onclick="location.reload()" id="restart-btn-text" class="text-[#C9A84C] text-[10px] uppercase border border-[#C9A84C]/30 px-8 py-3 rounded-full"></button>
     </div>
 
-    <div id="welcome-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4">
-        <div class="bg-[#111] border border-[#C9A84C]/20 p-8 rounded-3xl max-w-md w-full text-center shadow-2xl overflow-y-auto max-h-[90vh]">
-            <h2 class="text-4xl mb-8 bebas text-[#C9A84C] tracking-widest">WAREHOUSE ACADEMY</h2>
-            
-            <div class="space-y-6 text-left mb-10">
-                <div class="border-l-2 border-[#C9A84C]/40 pl-4 py-1">
-                    <p class="text-[10px] font-bold text-[#C9A84C] mb-1">HR</p>
-                    <p class="text-sm text-gray-300 leading-relaxed">Dobrodošli! Provjerite svoje znanje, ostvarite 10/10 i preuzmite nagradu na recepciji.</p>
-                </div>
-                <div class="border-l-2 border-[#C9A84C]/40 pl-4 py-1">
-                    <p class="text-[10px] font-bold text-[#C9A84C] mb-1">IT</p>
-                    <p class="text-sm text-gray-300 leading-relaxed">Metti alla prova le tue conoscenze, fai 10/10 e ritira il tuo premio in reception!</p>
-                </div>
-                <div class="border-l-2 border-[#C9A84C]/40 pl-4 py-1">
-                    <p class="text-[10px] font-bold text-[#C9A84C] mb-1">EN</p>
-                    <p class="text-sm text-gray-300 leading-relaxed">Test your fitness knowledge, score 10/10 and claim your reward at the reception.</p>
-                </div>
+    <div id="welcome-modal">
+        <div class="bg-[#111] border border-[#C9A84C]/20 p-8 rounded-3xl max-w-md w-full text-center">
+            <h2 class="text-4xl mb-8 bebas text-[#C9A84C]">WAREHOUSE ACADEMY</h2>
+            <div class="text-left space-y-4 mb-8 text-sm text-gray-300">
+                <p><b>IT:</b> Fai 10/10 e ritira il premio!</p>
+                <p><b>HR:</b> Ostvarite 10/10 i preuzmite nagradu!</p>
+                <p><b>EN:</b> Score 10/10 and claim reward!</p>
             </div>
-
-            <button onclick="closeModal()" class="w-full py-5 bg-[#C9A84C] text-black font-bold rounded-2xl bebas text-2xl tracking-widest hover:brightness-110 active:scale-95 transition-all">START QUIZ</button>
-            
-            <div class="mt-8 grid grid-cols-3 gap-2 opacity-30 text-[7px] uppercase tracking-tighter text-gray-500 font-bold">
-                <p>Info only (HR)</p>
-                <p>Solo info (IT)</p>
-                <p>Info only (EN)</p>
-            </div>
+            <button onclick="closeModal()" class="w-full py-5 bg-[#C9A84C] text-black font-bold rounded-2xl bebas text-2xl">START QUIZ</button>
         </div>
     </div>
-
-    <footer class="mt-auto py-8 text-[9px] text-gray-700 tracking-[0.4em] font-bold uppercase">
-        Warehouse - Poreč
-    </footer>
 
     <script>
         const translations = {
-            HR: {
-                finish: "KVIZ ZAVRŠEN!", next: "DALJE", restart: "RESTART",
-                guru: "TI SI FITNESS GURU! 👑", pro: "ODLIČAN REZULTAT! 💪",
-                beginner: "DOBAR POČETAK! 🏋️", tryAgain: "NASTAVI VJEŽBATI! 👊",
-                sticker: "Pokaži ovaj screenshot na recepciji Warehousea i preuzmi svoju besplatnu naljepnicu! Valido solo questa settimana.",
-                diffEasy: "Lako", diffMed: "Srednje", diffHard: "Teško"
-            },
-            IT: {
-                finish: "QUIZ COMPLETATO!", next: "PROSSIMA", restart: "RICOMINCIA",
-                guru: "SEI UN FITNESS GURU! 👑", pro: "OTTIMO RISULTATO! 💪",
-                beginner: "BUON INIZIO! 🏋️", tryAgain: "CONTINUA AD ALLENARTI! 👊",
-                sticker: "Mostra questo screenshot alla reception di Warehouse e ritira il tuo sticker gratuito! Valido solo questa settimana.",
-                diffEasy: "Facile", diffMed: "Medio", diffHard: "Difficile"
-            },
-            EN: {
-                finish: "QUIZ COMPLETED!", next: "NEXT", restart: "RESTART",
-                guru: "YOU ARE A FITNESS GURU! 👑", pro: "GREAT RESULT! 💪",
-                beginner: "GOOD START! 🏋️", tryAgain: "KEEP TRAINING! 👊",
-                sticker: "Show this screenshot at the Warehouse reception and pick up your free sticker! Valid this week only.",
-                diffEasy: "Easy", diffMed: "Medium", diffHard: "Hard"
-            }
+            HR: { finish: "KVIZ ZAVRŠEN!", next: "DALJE", restart: "RESTART", guru: "TI SI FITNESS GURU! 👑", pro: "ODLIČAN REZULTAT! 💪", beginner: "DOBAR POČETAK! 🏋️", tryAgain: "NASTAVI VJEŽBATI! 👊", sticker: "Pokaži screenshot na recepciji!", diffEasy: "Lako", diffMed: "Srednje", diffHard: "Teško" },
+            IT: { finish: "QUIZ COMPLETATO!", next: "PROSSIMA", restart: "RICOMINCIA", guru: "SEI UN FITNESS GURU! 👑", pro: "OTTIMO RISULTATO! 💪", beginner: "BUON INIZIO! 🏋️", tryAgain: "CONTINUA AD ALLENARTI! 👊", sticker: "Mostra lo screenshot in reception per lo sticker!", diffEasy: "Facile", diffMed: "Medio", diffHard: "Difficile" },
+            EN: { finish: "QUIZ COMPLETED!", next: "NEXT", restart: "RESTART", guru: "YOU ARE A FITNESS GURU! 👑", pro: "GREAT RESULT! 💪", beginner: "GOOD START! 🏋️", tryAgain: "KEEP TRAINING! 👊", sticker: "Show screenshot at reception for your sticker!", diffEasy: "Easy", diffMed: "Medium", diffHard: "Hard" }
         };
 
         const questions = [
-            {
-                difficulty: "diffEasy",
-                hr: { q: "Koji je mišić primarni pokretač u vježbi 'Bench Press'?", a: "Pectoralis Major", b: "Biceps" },
-                it: { q: "Qual è il muscolo motore primario nella panca piana (Bench Press)?", a: "Grande Pettorale", b: "Bicipite Brachiale" },
-                en: { q: "Which muscle is the primary mover in the Bench Press?", a: "Pectoralis Major", b: "Biceps" },
-                correct: "A", source: "NSCA",
-                expl: {
-                    hr: "Pectoralis major je glavni pokretač. Triceps i prednji deltoid djeluju kao sinergisti.",
-                    it: "Il grande pettorale è il motore primario. Tricipiti e deltoidi anteriori agiscono come sinergisti.",
-                    en: "The pectoralis major is the prime mover. Triceps and anterior deltoids act as synergists."
-                }
-            },
-            {
-                difficulty: "diffEasy",
-                hr: { q: "Što znači skraćenica 'HIIT'?", a: "High-Intensity Interval Training", b: "Heavy Individual Isometric Training" },
-                it: { q: "Cosa significa l'acronimo 'HIIT'?", a: "High-Intensity Interval Training", b: "Heavy Individual Isometric Training" },
-                en: { q: "What does the acronym 'HIIT' stand for?", a: "High-Intensity Interval Training", b: "Heavy Individual Isometric Training" },
-                correct: "A", source: "ACE Fitness",
-                expl: {
-                    hr: "HIIT uključuje kratke intervale maksimalnog napora praćene kratkim odmorom.",
-                    it: "L'HIIT prevede brevi intervalli di sforzo massimale seguiti da brevi periodi di recupero.",
-                    en: "HIIT involves short bursts of maximum effort followed by short recovery periods."
-                }
-            },
-            {
-                difficulty: "diffEasy",
-                hr: { q: "Koja je glavna funkcija vježbe 'Plank'?", a: "Izolacija bicepsa", b: "Stabilizacija trupa (Core)" },
-                it: { q: "Qual è la funzione principale del 'Plank'?", a: "Isolare i bicipiti", b: "Stabilizzare il core" },
-                en: { q: "What is the primary function of the 'Plank'?", a: "Isolate biceps", b: "Core stabilization" },
-                correct: "B", source: "Harvard Health",
-                expl: {
-                    hr: "Plank je izometrijska vježba koja jača duboke trbušne mišiće.",
-                    it: "Il plank è un esercizio isometrico che rinforza i muscoli addominali profondi.",
-                    en: "The plank is an isometric exercise that strengthens deep abdominal muscles."
-                }
-            },
-            {
-                difficulty: "diffEasy",
-                hr: { q: "Koju vježbu nazivamo 'kraljem vježbi' za donji dio tijela?", a: "Čučanj (Squat)", b: "Nožna ekstenzija" },
-                it: { q: "Quale esercizio è definito il 're' per la parte inferiore del corpo?", a: "Squat", b: "Leg Extension" },
-                en: { q: "Which exercise is called the 'king' of lower body exercises?", a: "Squat", b: "Leg Extension" },
-                correct: "A", source: "NSCA",
-                expl: {
-                    hr: "Čučanj aktivira više mišićnih skupina istovremeno (kvadriceps, gluteus, core).",
-                    it: "Lo squat attiva più gruppi muscolari contemporaneamente (quadricipiti, glutei, core).",
-                    en: "The squat activates multiple muscle groups simultaneously (quads, glutes, core)."
-                }
-            },
-            {
-                difficulty: "diffMed",
-                hr: { q: "Što je 'hipertrofija'?", a: "Gubitak masnog tkiva", b: "Povećanje mišićnih stanica" },
-                it: { q: "Cos'è l'ipertrofia?", a: "La perdita di grasso", b: "L'aumento delle dimensioni delle cellule muscolari" },
-                en: { q: "What is hypertrophy?", a: "Fat loss", b: "Increase in muscle cell size" },
-                correct: "B", source: "PubMed",
-                expl: {
-                    hr: "Dovodi do rasta mišićnog volumena kroz mehaničku tenziju i metabolički stres.",
-                    it: "Porta alla crescita del volume muscolare tramite tensione meccanica e stress metabolico.",
-                    en: "Leads to muscle volume growth through mechanical tension and metabolic stress."
-                }
-            },
-            {
-                difficulty: "diffMed",
-                hr: { q: "Koja se mišićna vlakna prva aktiviraju kod niskog intenziteta?", a: "Tip I (Spori)", b: "Tip II (Brzi)" },
-                it: { q: "Quale tipo di fibre muscolari viene attivato per primo a bassa intensità?", a: "Tipo I (Lente)", b: "Tipo II (Rapide)" },
-                en: { q: "Which muscle fiber type is recruited first at low intensity?", a: "Type I (Slow-twitch)", b: "Type II (Fast-twitch)" },
-                correct: "A", source: "NIH",
-                expl: {
-                    hr: "Manja vlakna tipa I (izdržljiva) uvijek se aktiviraju prije većih vlakana tipa II.",
-                    it: "Le fibre di Tipo I (resistenti) vengono reclutate sempre prima di quelle di Tipo II.",
-                    en: "Smaller Type I fibers (endurance) are recruited before larger Type II fibers."
-                }
-            },
-            {
-                difficulty: "diffMed",
-                hr: { q: "Što je EPOC efekt nakon treninga?", a: "Potrošnja kisika nakon vježbanja", b: "Smanjenje otkucaja srca" },
-                it: { q: "Cos'è l'effetto EPOC post-allenamento?", a: "Consumo di ossigeno post-esercizio", b: "Riduzione del battito cardiaco" },
-                en: { q: "What is the EPOC effect after a workout?", a: "Post-exercise Oxygen Consumption", b: "Heart rate reduction" },
-                correct: "A", source: "ACE Fitness",
-                expl: {
-                    hr: "EPOC rezultira povećanom potrošnjom kalorija satima nakon treninga.",
-                    it: "L'EPOC risulta in un aumento delle calorie bruciate per ore dopo lo sforzo.",
-                    en: "EPOC results in increased calorie burn for hours post-workout."
-                }
-            },
-            {
-                difficulty: "diffHard",
-                hr: { q: "Koji je sustav primaran za eksplozivnost?", a: "ATP-PC", b: "Oksidativni" },
-                it: { q: "Quale sistema energetico è primario per l'esplosività?", a: "ATP-PC", b: "Ossidativo" },
-                en: { q: "Which energy system is primary for explosiveness?", a: "ATP-PC", b: "Oxidative" },
-                correct: "A", source: "NSCA",
-                expl: {
-                    hr: "ATP-PC sustav osigurava energiju za napore koji traju manje od 10 sekundi.",
-                    it: "Il sistema ATP-PC fornisce energia immediata per sforzi sotto i 10 secondi.",
-                    en: "The ATP-PC system provides immediate energy for efforts under 10 seconds."
-                }
-            },
-            {
-                difficulty: "diffHard",
-                hr: { q: "Što je 'Recipročna inhibicija'?", a: "Grčenje mišića", b: "Opuštanje agonista dok antagonist radi" },
-                it: { q: "Cos'è l'inibizione reciproca?", a: "Contrazione del muscolo", b: "Rilassamento dell'agonista mentre l'antagonista lavora" },
-                en: { q: "What is 'Reciprocal Inhibition'?", a: "Muscle cramping", b: "Relaxation of agonist while antagonist works" },
-                correct: "B", source: "NASM",
-                expl: {
-                    hr: "Živčani sustav opušta mišić na suprotnoj strani zgloba koji se kontrahira.",
-                    it: "Il sistema nervoso rilassa il muscolo opposto a quello che si sta contraendo.",
-                    en: "The nervous system relaxes the muscle on the opposite side of the contracting joint."
-                }
-            },
-            {
-                difficulty: "diffHard",
-                hr: { q: "Uloga 'Golgi tetivnog organa'?", a: "Detekcija napetosti tetive", b: "Detekcija brzine duljine" },
-                it: { q: "Ruolo dell'organo tendineo del Golgi?", a: "Rilevare la tensione nel tendine", b: "Rilevare la velocità di allungamento" },
-                en: { q: "Role of the Golgi Tendon Organ?", a: "Detect tendon tension", b: "Detect length speed" },
-                correct: "A", source: "NIH",
-                expl: {
-                    hr: "GTO štiti mišić uzrokujući refleksno opuštanje ako je napetost prevelika.",
-                    it: "Il GTO protegge il muscolo causando un rilassamento riflesso se la tensione è eccessiva.",
-                    en: "The GTO protects the muscle by causing reflex relaxation if tension is too high."
-                }
-            }
+            { difficulty: "diffEasy", it: { q: "Qual è il muscolo motore primario nella panca piana?", a: "Grande Pettorale", b: "Bicipite" }, hr: { q: "Koji je mišić primarni pokretač u Bench Pressu?", a: "Pectoralis Major", b: "Biceps" }, en: { q: "Primary mover in Bench Press?", a: "Pectoralis Major", b: "Biceps" }, correct: "A", source: "NSCA", expl: { it: "Il pettorale è il motore primario.", hr: "Pectoralis major je glavni pokretač.", en: "Pectoralis is the prime mover." } },
+            { difficulty: "diffEasy", it: { q: "Cosa significa HIIT?", a: "High-Intensity Interval Training", b: "Heavy Individual Training" }, hr: { q: "Što znači HIIT?", a: "High-Intensity Interval Training", b: "Heavy Individual Training" }, en: { q: "What is HIIT?", a: "High-Intensity Interval Training", b: "Heavy Individual Training" }, correct: "A", source: "ACE", expl: { it: "Allenamento ad alta intensità.", hr: "Trening visokog intenziteta.", en: "High intensity training." } },
+            { difficulty: "diffEasy", it: { q: "Funzione del Plank?", a: "Isolare i bicipiti", b: "Stabilizzare il core" }, hr: { q: "Funkcija Planka?", a: "Izolacija bicepsa", b: "Stabilizacija trupa" }, en: { q: "Plank function?", a: "Isolate biceps", b: "Core stabilization" }, correct: "B", source: "Harvard", expl: { it: "Rinforza il core.", hr: "Jača core.", en: "Strengthens core." } },
+            { difficulty: "diffEasy", it: { q: "Re degli esercizi gambe?", a: "Squat", b: "Leg Extension" }, hr: { q: "Kralj vježbi za noge?", a: "Čučanj", b: "Leg Extension" }, en: { q: "King of leg exercises?", a: "Squat", b: "Leg Extension" }, correct: "A", source: "NSCA", expl: { it: "Lo squat è fondamentale.", hr: "Čučanj je osnova.", en: "Squat is fundamental." } },
+            { difficulty: "diffMed", it: { q: "Cos'è l'ipertrofia?", a: "Perdita grasso", b: "Aumento cellule muscolari" }, hr: { q: "Što je hipertrofija?", a: "Gubitak masti", b: "Rast mišićnih stanica" }, en: { q: "What is hypertrophy?", a: "Fat loss", b: "Muscle cell growth" }, correct: "B", source: "PubMed", expl: { it: "Crescita del volume muscolare.", hr: "Rast mišićnog volumena.", en: "Muscle volume growth." } },
+            { difficulty: "diffMed", it: { q: "Fibre attivate a bassa intensità?", a: "Tipo I (Lente)", b: "Tipo II (Rapide)" }, hr: { q: "Vlakna na niskom intenzitetu?", a: "Tip I (Spori)", b: "Tip II (Brzi)" }, en: { q: "Fibers at low intensity?", a: "Type I (Slow)", b: "Type II (Fast)" }, correct: "A", source: "NIH", expl: { it: "Le Tipo I sono resistenti.", hr: "Tip I su izdržljiva.", en: "Type I are for endurance." } },
+            { difficulty: "diffMed", it: { q: "Effetto EPOC?", a: "Consumo ossigeno post-esercizio", b: "Calo battito" }, hr: { q: "Što je EPOC?", a: "Potrošnja kisika nakon treninga", b: "Pad otkucaja" }, en: { q: "EPOC effect?", a: "Post-exercise oxygen consumption", b: "Heart rate drop" }, correct: "A", source: "ACE", expl: { it: "Calorie bruciate post-allenamento.", hr: "Kalorije nakon treninga.", en: "Calories burned post-workout." } },
+            { difficulty: "diffHard", it: { q: "Sistema per l'esplosività?", a: "ATP-PC", b: "Ossidativo" }, hr: { q: "Sustav za eksplozivnost?", a: "ATP-PC", b: "Oksidativni" }, en: { q: "System for explosiveness?", a: "ATP-PC", b: "Oxidative" }, correct: "A", source: "NSCA", expl: { it: "Energia immediata < 10 sec.", hr: "Energija za < 10 sekundi.", en: "Immediate energy < 10 sec." } },
+            { difficulty: "diffHard", it: { q: "Inibizione reciproca?", a: "Contrazione", b: "Rilassamento opposto" }, hr: { q: "Recipročna inhibicija?", a: "Grčenje", b: "Opuštanje suprotnog mišića" }, en: { q: "Reciprocal inhibition?", a: "Contraction", b: "Opposite relaxation" }, correct: "B", source: "NASM", expl: { it: "Il muscolo opposto si rilassa.", hr: "Suprotni mišić se opušta.", en: "Opposite muscle relaxes." } },
+            { difficulty: "diffHard", it: { q: "Organo del Golgi?", a: "Rileva tensione", b: "Rileva velocità" }, hr: { q: "Golgi tetivni organ?", a: "Detekcija napetosti", b: "Detekcija brzine" }, en: { q: "Golgi organ?", a: "Detects tension", b: "Detects speed" }, correct: "A", source: "NIH", expl: { it: "Protegge il muscolo.", hr: "Štiti mišić.", en: "Protects the muscle." } }
         ];
 
         let currentLang = 'IT';
         let currentQuestion = 0;
         let score = 0;
 
+        function initDots() {
+            const container = document.getElementById('progress-container');
+            container.innerHTML = '';
+            for(let i=0; i<10; i++) {
+                const dot = document.createElement('div');
+                dot.className = `dot ${i === 0 ? 'active' : ''}`;
+                container.appendChild(dot);
+            }
+        }
+
         function setLang(lang) {
             currentLang = lang;
             document.querySelectorAll('.lang-btn').forEach(btn => {
-                const isActive = btn.innerText === lang;
-                btn.classList.toggle('opacity-100', isActive);
-                btn.classList.toggle('font-bold', isActive);
-                btn.classList.toggle('border-b-2', isActive);
-                btn.classList.toggle('opacity-50', !isActive);
+                btn.style.opacity = btn.innerText === lang ? "1" : "0.5";
+                btn.style.borderBottom = btn.innerText === lang ? "2px solid #C9A84C" : "none";
             });
             updateContent();
         }
 
-        function closeModal() {
-            document.getElementById('welcome-modal').style.display = 'none';
-        }
+        function closeModal() { document.getElementById('welcome-modal').style.display = 'none'; }
 
         function updateContent() {
             const t = translations[currentLang];
-            if (currentQuestion < questions.length) {
-                const q = questions[currentQuestion];
-                document.getElementById('difficulty').innerText = t[q.difficulty];
-                document.getElementById('question-text').innerText = q[currentLang.toLowerCase()].q;
-                document.getElementById('text-a').innerText = q[currentLang.toLowerCase()].a;
-                document.getElementById('text-b').innerText = q[currentLang.toLowerCase()].b;
-                document.getElementById('next-btn-text').innerText = t.next;
-            }
+            const q = questions[currentQuestion];
+            document.getElementById('difficulty').innerText = t[q.difficulty];
+            document.getElementById('question-text').innerText = q[currentLang.toLowerCase()].q;
+            document.getElementById('text-a').innerText = q[currentLang.toLowerCase()].a;
+            document.getElementById('text-b').innerText = q[currentLang.toLowerCase()].b;
+            document.getElementById('next-btn-text').innerText = t.next;
         }
 
         function checkAnswer(choice) {
             const q = questions[currentQuestion];
-            const feedback = document.getElementById('feedback');
-            const box = document.getElementById('explanation-box');
-            const btnA = document.getElementById('btn-a');
-            const btnB = document.getElementById('btn-b');
-
-            btnA.disabled = true;
-            btnB.disabled = true;
-
             const isCorrect = choice === q.correct;
-            if (isCorrect) {
-                score++;
-                document.getElementById(`btn-${choice.toLowerCase()}`).classList.add('correct');
-            } else {
-                document.getElementById(`btn-${choice.toLowerCase()}`).classList.add('wrong');
-                document.getElementById(`btn-${q.correct.toLowerCase()}`).classList.add('correct');
-            }
-
-            box.className = "p-4 rounded-xl text-xs leading-relaxed mb-4 " + (isCorrect ? 'bg-[#0d2b1a] text-[#4cde8a]' : 'bg-[#2b0d0d] text-[#de4c4c]');
-            box.innerText = q.expl[currentLang.toLowerCase()];
-            document.getElementById('source-text').innerText = q.source;
-            feedback.classList.remove('hidden');
+            if (isCorrect) score++;
+            
+            document.getElementById(`btn-${choice.toLowerCase()}`).classList.add(isCorrect ? 'correct' : 'wrong');
+            if(!isCorrect) document.getElementById(`btn-${q.correct.toLowerCase()}`).classList.add('correct');
+            
+            document.getElementById('btn-a').disabled = true;
+            document.getElementById('btn-b').disabled = true;
+            
+            const fb = document.getElementById('explanation-box');
+            fb.innerText = q.expl[currentLang.toLowerCase()];
+            fb.className = `p-4 rounded-xl text-xs mb-4 ${isCorrect ? 'bg-[#0d2b1a] text-[#4cde8a]' : 'bg-[#2b0d0d] text-[#de4c4c]'}`;
+            document.getElementById('feedback').classList.remove('hidden');
         }
 
         function nextQuestion() {
             currentQuestion++;
-            if (currentQuestion < questions.length) {
+            if (currentQuestion < 10) {
                 document.getElementById('feedback').classList.add('hidden');
-                document.querySelectorAll('.option-btn').forEach(b => {
-                    b.classList.remove('correct', 'wrong');
-                    b.disabled = false;
-                });
-                
+                document.getElementById('btn-a').classList.remove('correct', 'wrong');
+                document.getElementById('btn-b').classList.remove('correct', 'wrong');
+                document.getElementById('btn-a').disabled = false;
+                document.getElementById('btn-b').disabled = false;
                 const dots = document.querySelectorAll('.dot');
-                dots.forEach((dot, idx) => dot.classList.toggle('active', idx === currentQuestion));
+                dots.forEach((d, i) => d.classList.toggle('active', i === currentQuestion));
                 updateContent();
             } else {
                 showFinal();
@@ -411,23 +223,18 @@
             document.getElementById('game-container').classList.add('hidden');
             document.getElementById('result-screen').classList.remove('hidden');
             document.getElementById('final-score').innerText = `${score}/10`;
-            
             const t = translations[currentLang];
             document.getElementById('finish-title').innerText = t.finish;
             document.getElementById('restart-btn-text').innerText = t.restart;
-            
-            let msg = "";
-            const banner = document.getElementById('sticker-banner');
-            
-            if (score === 10) { msg = t.guru; banner.classList.remove('hidden'); document.getElementById('banner-text').innerText = t.sticker; }
-            else if (score >= 7) msg = t.pro;
-            else if (score >= 4) msg = t.beginner;
-            else msg = t.tryAgain;
-            
+            let msg = score === 10 ? t.guru : score >= 7 ? t.pro : score >= 4 ? t.beginner : t.tryAgain;
             document.getElementById('result-message').innerText = msg;
+            if(score === 10) {
+                document.getElementById('sticker-banner').classList.remove('hidden');
+                document.getElementById('banner-text').innerText = t.sticker;
+            }
         }
 
-        window.onload = updateContent;
+        window.onload = () => { initDots(); updateContent(); };
     </script>
 </body>
 </html>
